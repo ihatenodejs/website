@@ -1,4 +1,4 @@
-import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import { Link, createFileRoute, notFound, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { FormMessage, type FormResult } from '~/components/FormMessage'
 import { Panel } from '~/components/Panel'
@@ -8,9 +8,11 @@ import { completeSetupFn, getSetupStateFn } from '~/server/setup.functions'
 
 export const Route = createFileRoute('/setup')({
   ssr: true,
-  loader: async () => ({
-    state: await getSetupStateFn(),
-  }),
+  loader: async () => {
+    const state = await getSetupStateFn()
+    if (state.complete) throw notFound()
+    return { state }
+  },
   head: () => ({
     meta: [{ title: 'Site setup | p0ntus' }],
   }),
@@ -28,13 +30,11 @@ function SetupRoute() {
   if (!state.allowed) {
     return (
       <div className="canvas page page-narrow">
-        <h1>{state.complete ? 'Setup is complete' : 'Setup is unavailable'}</h1>
+        <h1>Setup is unavailable</h1>
         <Panel title="Bootstrap status">
           <p>{state.reason}</p>
           <p>
-            <Link to={state.complete ? '/login' : '/'}>
-              {state.complete ? 'Log in to your account' : 'Return home'}
-            </Link>
+            <Link to="/">Return home</Link>
           </p>
         </Panel>
       </div>
@@ -83,8 +83,8 @@ function SetupRoute() {
             setBusy(false)
             setResult(next)
             if (next.ok) {
+              await router.navigate({ to: '/', replace: true })
               await router.invalidate()
-              await router.navigate({ to: '/' })
             } else {
               setToken(null)
               setResetSignal((value) => value + 1)

@@ -29,10 +29,6 @@ function LoginRoute() {
   return (
     <div className="canvas page page-narrow">
       <h1>Log in</h1>
-      <p className="page-intro">
-        Sessions last 30 days. There is no password reset flow on this
-        deployment, so keep your password somewhere safe.
-      </p>
 
       <Panel title="Account login">
         <form
@@ -87,8 +83,7 @@ function LoginRoute() {
         </form>
 
         <p className="form-footnote">
-          Need an account? <Link to="/signup">Create one</Link>. Running this
-          site for the first time? <Link to="/setup">Finish setup</Link>.
+          Need an account? <Link to="/signup">Create one</Link>.
         </p>
       </Panel>
     </div>
