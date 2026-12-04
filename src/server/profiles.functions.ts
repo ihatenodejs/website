@@ -284,6 +284,7 @@ export type ApprovedCommentsResult =
         createdAt: string
         authorName: string
         authorUsername: string | null
+        authorAvatarUrl: string | null
       }>
       total: number
       page: number
@@ -311,6 +312,7 @@ export const getApprovedCommentsFn = createServerFn({ method: 'GET' })
           createdAt: comments.createdAt,
           authorName: profiles.displayName,
           authorUsername: profiles.username,
+          authorAvatarUrl: profiles.avatarUrl,
         })
         .from(comments)
         .innerJoin(profiles, eq(comments.authorId, profiles.userId))
@@ -333,6 +335,7 @@ export const getApprovedCommentsFn = createServerFn({ method: 'GET' })
           createdAt: row.createdAt.toISOString(),
           authorName: row.authorName,
           authorUsername: row.authorUsername,
+          authorAvatarUrl: row.authorAvatarUrl,
         })),
         total,
         page: data.page,

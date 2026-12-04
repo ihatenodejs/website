@@ -566,7 +566,7 @@ export function ProfilePage({
                             {result.comments.map((comment) => (
                               <li key={comment.id} className="comment">
                                 <Avatar
-                                  src={null}
+                                  src={comment.authorAvatarUrl}
                                   name={comment.authorName}
                                   size="small"
                                 />
