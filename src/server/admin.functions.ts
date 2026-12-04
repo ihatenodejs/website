@@ -96,6 +96,7 @@ export const getAdminDataFn = createServerFn({ method: 'GET' })
         createdAt: user.createdAt,
         username: profiles.username,
         displayName: profiles.displayName,
+        avatarUrl: profiles.avatarUrl,
       })
       .from(user)
       .innerJoin(profiles, eq(profiles.userId, user.id))

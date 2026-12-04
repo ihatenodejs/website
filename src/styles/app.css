@@ -1388,7 +1388,12 @@ a.contact-item:hover {
   font-weight: normal;
 }
 
+/* `.button:hover` outranks a lone class selector, so quiet buttons restate
+   their background here; otherwise they inherit the dark title gradient while
+   keeping dark ink. */
+
 .button-quiet:hover {
+  background: linear-gradient(180deg, #ffffff, var(--panel-alt));
   border-color: var(--accent-ink);
   text-decoration: underline;
 }
@@ -2176,6 +2181,24 @@ a.contact-item:hover {
   margin-top: 6px;
 }
 
+.admin-user-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-user-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-user-row .moderation-actions {
+  flex: none;
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
 .admin-user-head {
   display: flex;
   align-items: center;
@@ -2489,6 +2512,16 @@ a.contact-item:hover {
   .form-row,
   .moderation-actions {
     align-items: stretch;
+  }
+
+  .admin-user-row {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .admin-user-row .moderation-actions {
+    flex: 1 0 100%;
+    justify-content: flex-start;
   }
 
   .field input,

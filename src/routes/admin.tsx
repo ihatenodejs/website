@@ -183,6 +183,7 @@ function UserRow({
     role: string | null
     username: string
     displayName: string
+    avatarUrl: string | null
     createdAt: string
     isHome: boolean
     isAdmin: boolean
@@ -196,58 +197,64 @@ function UserRow({
 
   return (
     <li className="admin-user">
-      <div className="admin-user-head">
-        <Link to="/u/$username" params={{ username: member.username }}>
-          {member.displayName}
-        </Link>{' '}
-        <span className="handle">@{member.username}</span>
-        {member.isHome ? <span className="tag">Home profile</span> : null}
-        {member.isAdmin ? <span className="tag">Administrator</span> : null}
-      </div>
-      <p className="field-note">Joined {formatDateTime(member.createdAt)}</p>
-      <div className="moderation-actions">
-        <button
-          type="button"
-          className="button button-quiet"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true)
-            setResult(null)
-            const next = await runAction(
-              () =>
-                setRoleFn({
-                  data: { userId: member.id, role: nextRole },
-                }),
-              'The role change failed. Try again.',
-            )
-            setBusy(false)
-            setResult(next)
-            if (next.ok) await router.invalidate()
-          }}
-        >
-          {busy
-            ? 'Saving…'
-            : member.isAdmin
-              ? 'Revoke administrator'
-              : 'Grant administrator'}
-        </button>
-        {member.isHome ? (
-          <span className="field-note">
-            The home profile cannot be deleted.
-          </span>
-        ) : (
-          <ConfirmDelete
-            username={member.username}
-            actionLabel="Delete user"
-            description={`Deleting @${member.username} removes the profile, sessions, and every authored or received comment.`}
-            onDelete={(confirmation) =>
-              adminDeleteUserFn({ data: { userId: member.id, confirmation } })
-            }
-            onDone={async () => {
-              await router.invalidate()
+      <div className="admin-user-row">
+        <Avatar src={member.avatarUrl} name={member.displayName} size="small" />
+        <div className="admin-user-main">
+          <div className="admin-user-head">
+            <Link to="/u/$username" params={{ username: member.username }}>
+              {member.displayName}
+            </Link>{' '}
+            <span className="handle">@{member.username}</span>
+            {member.isHome ? <span className="tag">Home profile</span> : null}
+            {member.isAdmin ? <span className="tag">Administrator</span> : null}
+          </div>
+          <p className="field-note">
+            Joined {formatDateTime(member.createdAt)}
+          </p>
+          {member.isHome ? (
+            <p className="field-note">The home profile cannot be deleted.</p>
+          ) : null}
+        </div>
+        <div className="moderation-actions">
+          <button
+            type="button"
+            className="button button-quiet"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              setResult(null)
+              const next = await runAction(
+                () =>
+                  setRoleFn({
+                    data: { userId: member.id, role: nextRole },
+                  }),
+                'The role change failed. Try again.',
+              )
+              setBusy(false)
+              setResult(next)
+              if (next.ok) await router.invalidate()
             }}
-          />
-        )}
+          >
+            {busy
+              ? 'Saving…'
+              : member.isAdmin
+                ? 'Revoke administrator'
+                : 'Grant administrator'}
+          </button>
+          {member.isHome ? null : (
+            <ConfirmDelete
+              username={member.username}
+              actionLabel="Delete user"
+              description={`Deleting @${member.username} removes the profile, sessions, and every authored or received comment.`}
+              onDelete={(confirmation) =>
+                adminDeleteUserFn({ data: { userId: member.id, confirmation } })
+              }
+              onDone={async () => {
+                await router.invalidate()
+              }}
+            />
+          )}
+        </div>
       </div>
       <FormMessage result={result} />
     </li>
