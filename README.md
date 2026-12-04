@@ -1,10 +1,10 @@
 # p0ntus
 
-My personal profile site and small member directory. Accounts can publish a profile, browse members, and leave comments that an administrator reviews before they appear.
+My personal profile site that functions like a tiny MySpace-like platform. Users can publish their own profile, browse members, and leave comments.
 
 ## Stack
 
-- Bun 1.4
+- [Bun](https://bun.sh/) 1.4
 - TanStack Start and TanStack Router with React 19
 - Better Auth with the Drizzle adapter, email and password sessions, and Cloudflare Turnstile
 - PostgreSQL 17 with Drizzle ORM and committed SQL migrations
@@ -12,13 +12,19 @@ My personal profile site and small member directory. Accounts can publish a prof
 - Nitro with the Bun preset
 - Docker Compose for the production shape
 
-## Local development
+## Development
 
-Requirements: Bun 1.4 or newer, Docker for PostgreSQL, and a Cloudflare Turnstile key pair. Cloudflare's public test keys, `1x00000000000000000000AA` and `1x0000000000000000000000000000000AA`, pass every challenge and are only for local or test deployments.
+### Requirements
+
+- [Bun](https://bun.sh/) 1.4 or newer
+- Docker (for PostgreSQL)
+- Cloudflare Turnstile key pair.
+
+### Getting Started
 
 ```bash
 cp .env.example .env
-# Set BETTER_AUTH_SECRET, BOOTSTRAP_SECRET, and POSTGRES_PASSWORD.
+# Set environment variables in .env
 # Generate secrets with: openssl rand -hex 32
 bun install
 
@@ -38,6 +44,12 @@ Open `http://localhost:3000`. Until an administrator exists, ordinary registrati
 
 `HOME_USERNAME` selects which existing profile is shown at `/`. It is protected from renaming and deletion. An empty value renders a configuration notice instead of inventing a profile.
 
+### Design Guidelines
+
+For humans and AI agents:
+
+Read [DESIGN.md](./DESIGN.md) before changing UI. It is the durable authority for palette, type, layout, component states, profile presets, reflow, focus, touch targets, motion, and content rules. The antislop skills in `AGENTS.md` are the filter; the design file is the direction.
+
 ### Environment
 
 | Variable | Purpose |
@@ -47,7 +59,7 @@ Open `http://localhost:3000`. Until an administrator exists, ordinary registrati
 | `BETTER_AUTH_SECRET` | Signing secret, 32 characters or more. |
 | `BOOTSTRAP_SECRET` | One-time setup secret, 16 characters or more. Never logged. |
 | `HOME_USERNAME` | Username of the profile at `/`. |
-| `TURNSTILE_SITE_KEY` | Public Turnstile site key, sent to signup and setup pages. |
+| `TURNSTILE_SITE_KEY` | Public Turnstile site key, sent to login, signup, and setup pages. |
 | `TURNSTILE_SECRET_KEY` | Server-only Turnstile secret. Never sent to the browser. |
 | `UPLOAD_DIR` | Directory for administrator-uploaded avatars. `/data/uploads` in Docker. |
 | `POSTGRES_PASSWORD` | Compose only: password for the bundled database. |
@@ -109,26 +121,6 @@ TEST_DATABASE_URL=postgres://p0ntus:p0ntus@127.0.0.1:5432/p0ntus_test bun run te
 
 The tests truncate tables in that database. Do not point `TEST_DATABASE_URL` at a database you want to keep.
 
-## Security and behavior
-
-- Registration and setup verify Cloudflare Turnstile server-side. A failed, expired, or unreachable verification closes the request.
-- The raw Better Auth signup endpoint still requires a CAPTCHA and rejects requests that do not come through the site's registration flow.
-- The bootstrap secret is compared with a timing-safe hash comparison and serialized with a PostgreSQL advisory lock. Concurrent setup attempts create at most one administrator.
-- Every mutation loads the current session and administrator role from the database. Route guards are not the authorization boundary.
-- Administrator changes and account deletions take the same PostgreSQL transaction lock and recount administrators inside it. The last administrator cannot be deleted or demoted.
-- The home profile cannot be renamed or deleted, including through direct server function requests.
-- Deleting an account cascades to its profile, sessions, auth accounts, and authored or received comments. Replaced or deleted uploaded avatar files are removed after the database change.
-- Avatar uploads accept JPEG, PNG, and WebP up to 5 MiB, check magic bytes and decode with Sharp, reject SVG, re-encode to WebP, and accept no client filename.
-- Uploaded avatars are served with `image/webp` and `X-Content-Type-Options: nosniff`. Remote HTTPS avatars are rendered directly with `referrerPolicy="no-referrer"` and an initial fallback on load failure.
-- Email verification, password reset, email change, and built-in account update or delete endpoints are disabled. There is no password recovery flow; an operator must repair an account in the database.
-- Sessions last 30 days. Secure cookies are enabled when `APP_ORIGIN` uses HTTPS.
-- Profile data, approved comments, and comment timestamps are public. Email addresses and password hashes are never serialized into loader responses.
-- The site color theme is a single site-wide setting in Administration, stored in `site_settings`. Only an administrator can change it, and it applies to signed-out visitors too. A signed-in account can override it for itself in the Color theme panel on `/account`; the choice is stored in `profiles.preferred_theme` and never affects other visitors. Profile themes remain per account.
-
 ## Credits
 
 MSN emoticons are from [bernzrdo/msn-emoticons](https://github.com/bernzrdo/msn-emoticons).
-
-## Design
-
-Read [DESIGN.md](./DESIGN.md) before changing UI. It is the durable authority for palette, type, layout, component states, profile presets, reflow, focus, touch targets, motion, and content rules. The antislop skills in `AGENTS.md` are the filter; the design file is the direction.
