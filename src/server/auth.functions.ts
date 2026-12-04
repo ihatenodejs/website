@@ -77,10 +77,22 @@ export const signUpFn = createServerFn({ method: 'POST' })
 export const signInFn = createServerFn({ method: 'POST' })
   .validator(signinSchema)
   .handler(async ({ data }): Promise<ActionResult> => {
+    const captchaOk = await verifyTurnstile(data.captchaToken)
+    if (!captchaOk) {
+      return {
+        ok: false,
+        message:
+          'Verification failed or expired. Complete the challenge again and retry.',
+      }
+    }
+
+    const headers = new Headers(getRequestHeaders())
+    headers.set('x-captcha-response', data.captchaToken)
+
     try {
       await auth.api.signInEmail({
         body: { email: data.email, password: data.password },
-        headers: getRequestHeaders(),
+        headers,
       })
     } catch (error) {
       return {

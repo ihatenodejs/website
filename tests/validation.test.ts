@@ -9,6 +9,7 @@ import {
   profileDetailsUpdateSchema,
   profileSchoolsUpdateSchema,
   profileUpdateSchema,
+  signinSchema,
   statusCreateSchema,
   usernameSchema,
 } from '../src/lib/validation'
@@ -272,5 +273,36 @@ describe('search parsing', () => {
 
   it('escapes LIKE wildcards', () => {
     expect(escapeLike('100%_done\\')).toBe('100\\%\\_done\\\\')
+  })
+})
+
+describe('signinSchema', () => {
+  it('requires a non-empty captcha token alongside email and password', () => {
+    expect(
+      signinSchema.parse({
+        email: 'User@Example.com',
+        password: 'password123',
+        captchaToken: 'turnstile-token',
+      }),
+    ).toEqual({
+      email: 'user@example.com',
+      password: 'password123',
+      captchaToken: 'turnstile-token',
+    })
+
+    expect(
+      signinSchema.safeParse({
+        email: 'user@example.com',
+        password: 'password123',
+        captchaToken: '',
+      }).success,
+    ).toBe(false)
+
+    expect(
+      signinSchema.safeParse({
+        email: 'user@example.com',
+        password: 'password123',
+      }).success,
+    ).toBe(false)
   })
 })

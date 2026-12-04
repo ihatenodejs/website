@@ -271,6 +271,7 @@ export const setupSchema = signupSchema.extend({
 export const signinSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, 'Password is required.'),
+  captchaToken: z.string().min(1, 'Complete the verification challenge.'),
 })
 
 export const commentCreateSchema = z.object({
