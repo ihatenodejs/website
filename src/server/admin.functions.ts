@@ -55,6 +55,7 @@ export const getAdminDataFn = createServerFn({ method: 'GET' })
         createdAt: comments.createdAt,
         authorUsername: authorProfile.username,
         authorDisplayName: authorProfile.displayName,
+        authorAvatarUrl: authorProfile.avatarUrl,
         targetUsername: targetProfile.username,
         targetDisplayName: targetProfile.displayName,
       })

@@ -5,6 +5,7 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { useState } from 'react'
+import { Avatar } from '~/components/Avatar'
 import { ConfirmDelete } from '~/components/ConfirmDelete'
 import { EmoticonText } from '~/components/EmoticonText'
 import { FormMessage, type FormResult } from '~/components/FormMessage'
@@ -405,36 +406,43 @@ function AdminRoute() {
             <ul className="admin-comments">
               {data.comments.map((comment) => (
                 <li key={comment.id} className="admin-comment">
-                  <p className="comment-meta">
-                    <Link
-                      to="/u/$username"
-                      params={{ username: comment.authorUsername }}
-                      className="comment-author"
-                    >
-                      {comment.authorDisplayName}
-                    </Link>
-                    <span>
-                      on{' '}
+                  <Avatar
+                    src={comment.authorAvatarUrl}
+                    name={comment.authorDisplayName}
+                    size="small"
+                  />
+                  <div className="comment-body">
+                    <p className="comment-meta">
                       <Link
                         to="/u/$username"
-                        params={{ username: comment.targetUsername }}
+                        params={{ username: comment.authorUsername }}
+                        className="comment-author"
                       >
-                        {comment.targetDisplayName}
+                        {comment.authorDisplayName}
                       </Link>
-                    </span>
-                    <span className="comment-time">
-                      {formatDateTime(comment.createdAt)}
-                    </span>
-                  </p>
-                  <p className="comment-text">
-                    <EmoticonText text={comment.body} />
-                  </p>
-                  <CommentControls
-                    commentId={comment.id}
-                    status={
-                      comment.status === 'approved' ? 'approved' : 'pending'
-                    }
-                  />
+                      <span>
+                        on{' '}
+                        <Link
+                          to="/u/$username"
+                          params={{ username: comment.targetUsername }}
+                        >
+                          {comment.targetDisplayName}
+                        </Link>
+                      </span>
+                      <span className="comment-time">
+                        {formatDateTime(comment.createdAt)}
+                      </span>
+                    </p>
+                    <p className="comment-text">
+                      <EmoticonText text={comment.body} />
+                    </p>
+                    <CommentControls
+                      commentId={comment.id}
+                      status={
+                        comment.status === 'approved' ? 'approved' : 'pending'
+                      }
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

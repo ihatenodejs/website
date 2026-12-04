@@ -2156,6 +2156,12 @@ a.contact-item:hover {
   border-bottom: 1px dotted var(--line);
 }
 
+.admin-comment {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
 .admin-comment:last-child,
 .admin-user:last-child {
   border-bottom: 0;
