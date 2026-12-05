@@ -86,3 +86,21 @@ jobs:
 
       - name: Build
         run: bun run build
+
+      - name: Verify Docker build context
+        run: |
+          mkdir -p db/base
+          touch db/base/ci-sentinel p0ntus.dump uploads.tgz src/ci-sentinel.dump
+          context_dir="$(mktemp -d)"
+          docker build --file - --output "type=local,dest=$context_dir" . <<'DOCKERFILE'
+          FROM scratch
+          COPY . /
+          DOCKERFILE
+          test ! -e "$context_dir/db"
+          test ! -e "$context_dir/p0ntus.dump"
+          test ! -e "$context_dir/uploads.tgz"
+          test ! -e "$context_dir/src/ci-sentinel.dump"
+          test -f "$context_dir/drizzle/0000_init.sql"
+
+      - name: Build Docker image
+        run: docker build --tag p0ntus:ci .

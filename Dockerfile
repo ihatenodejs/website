@@ -4,7 +4,12 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-COPY . .
+# Copy only build inputs; local state and backups must never enter a layer.
+COPY tsconfig.json vite.config.ts ./
+COPY src ./src
+COPY public ./public
+COPY drizzle ./drizzle
+COPY scripts ./scripts
 RUN bun run build
 
 FROM oven/bun:1.4.4-alpine AS runtime

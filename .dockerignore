@@ -6,6 +6,13 @@ node_modules
 .env.*
 !.env.example
 uploads
+# Bind-mounted data and common local backup artifacts.
+db
+backups
+**/*.dump
+**/*.pgdump
+**/*.sql.gz
+**/uploads.tgz
 coverage
 *.log
 .DS_Store
