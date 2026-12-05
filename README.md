@@ -88,15 +88,27 @@ The container runs as a non-root user. Uploaded files live in `./uploads`; datab
 
 ### Backup and restore
 
+Keep backups outside the repository and Docker build context. Use a directory
+accessible only to the deployment user. Database dumps contain private account
+data and password hashes.
+
 ```bash
+# From the Compose directory. Use an absolute path outside the checkout.
+backup_dir="$HOME/p0ntus-backups"
+umask 077
+mkdir -p "$backup_dir"
+
 # Database
-docker compose exec -T p0ntus-db pg_dump -U p0ntus -Fc p0ntus > p0ntus.dump
-docker compose exec -T p0ntus-db pg_restore -U p0ntus -d p0ntus --clean --if-exists < p0ntus.dump
+docker compose exec -T p0ntus-db pg_dump -U p0ntus -Fc p0ntus > "$backup_dir/p0ntus.dump"
+docker compose exec -T p0ntus-db pg_restore -U p0ntus -d p0ntus --clean --if-exists < "$backup_dir/p0ntus.dump"
 
 # Uploaded avatars - a bind mount, so tar reads it directly
-tar czf uploads.tgz -C ./uploads .
-tar xzf uploads.tgz -C ./uploads
+tar czf "$backup_dir/uploads.tgz" -C ./uploads .
+tar xzf "$backup_dir/uploads.tgz" -C ./uploads
 ```
+
+The Dockerfile copies only its named inputs. Do not store backups inside
+`src/`, `public/`, `drizzle/`, or `scripts/`.
 
 Because both are bind mounts under the compose directory, a filesystem-level backup of `./db` and `./uploads` is also a complete backup — stop the stack first so PostgreSQL's files are consistent.
 
