@@ -16,32 +16,32 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.25",
-    "@lobehub/icons": "6.18.0",
-    "@lobehub/ui": "6.16.3",
-    "@tanstack/react-router": "1.170.46",
-    "@tanstack/react-start": "1.169.5",
-    "better-auth": "1.7.25",
+    "@better-auth/drizzle-adapter": "1.7.31",
+    "@lobehub/icons": "6.21.0",
+    "@lobehub/ui": "6.31.0",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
-    "lucide-react": "1.77.0",
+    "lucide-react": "1.94.0",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@tanstack/router-plugin": "1.169.0",
-    "@types/bun": "^1.4.4",
+    "@tanstack/router-plugin": "1.170.1",
+    "@types/bun": "^1.5.0",
     "@types/pg": "8.23.1",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "drizzle-kit": "0.31.11",
     "nitro": "3.0.261103-rc",
-    "prettier": "3.10.1",
-    "typescript": "7.0.2",
-    "vite": "8.3.8",
-    "vitest": "5.1.0"
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   }
 }
